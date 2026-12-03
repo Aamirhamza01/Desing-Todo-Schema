@@ -13,39 +13,42 @@ app.use(express.json());
 // let TODOS = [];
 
 // SIGNUP
-app.post("/signup", (req, res) => {
+app.post("/signup",async (req, res) => {
     const username = req.body.username;
     const password = req.body.password;
 
-    const existingUser = USERS.find(u => u.username === username);
+    // const existingUser = USERS.find(u => u.username === username);
+    const existingUser=await userModel.findOne({
+        username:username,
+        password:password
+    });
 
     if (existingUser) {
         return res.status(403).json({
             message: "User with this username already exists"
         });
+        
     }
 
-    const newUser = {
-        id: CURRENT_USER_ID++,
-        username,
-        password
-    };
-
-    USERS.push(newUser);
+   const newUser=userModel.create({
+    username:username,
+    password:password
+   })
 
     res.json({
-        id: newUser.id
+        id: newUser._id
     });
 });
 
 // SIGNIN
-app.post("/signin", (req, res) => {
+app.post("/signin",async(req, res) => {
     const username = req.body.username;
     const password = req.body.password;
 
-    const userExists = USERS.find(
-        u => u.username === username && u.password === password
-    );
+   const userExists= await userModel.findOne({
+    username:username,
+    password:password
+   });
 
     if (!userExists) {
         return res.status(403).json({
